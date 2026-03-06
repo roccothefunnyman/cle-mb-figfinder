@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minifigure Build Order</title>
+    <style>
+        :root {
+            --lego-red: #c91a09;
+            --lego-yellow: #f5cd2f;
+            --lego-blue: #0055bf;
+            --lego-green: #237841;
+            --text-primary: #2d2d2d;
+            --text-secondary: #666;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border-light: #e9ecef;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--lego-red);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 32px;
+            background: linear-gradient(180deg, var(--lego-red) 33%, var(--lego-yellow) 33%, var(--lego-yellow) 66%, var(--lego-blue) 66%);
+            border-radius: 4px;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .stat-card.highlight {
+            background: linear-gradient(135deg, var(--lego-green) 0%, #2e9d54 100%);
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .stat-card.highlight .stat-value {
+            color: white;
+        }
+
+        /* Controls */
+        .controls {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--lego-blue);
+            box-shadow: 0 0 0 3px rgba(0, 85, 191, 0.1);
+        }
+
+        .search-box::before {
+            content: "\1F50D";
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .filter-group select {
+            padding: 10px 14px;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .progress-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .progress-toggle input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--lego-blue);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .minifig-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: visible;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .minifig-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .minifig-card.parts-open {
+            z-index: 10;
+        }
+
+        .minifig-card.built {
+            opacity: 0.6;
+        }
+
+        .minifig-card.built .card-header {
+            background: #e8e8e8;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: linear-gradient(135deg, #fafafa 0%, #f0f0f0 100%);
+            border-bottom: 1px solid var(--border-light);
+            gap: 16px;
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+        }
+
+        .build-badge {
+            width: 48px;
+            height: 48px;
+            background: var(--lego-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .minifig-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 4px;
+        }
+
+        .minifig-info {
+            flex: 1;
+        }
+
+        .minifig-id {
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .minifig-id a {
+            color: var(--lego-blue);
+            text-decoration: none;
+        }
+
+        .minifig-id a:hover {
+            text-decoration: underline;
+        }
+
+        .minifig-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--lego-red);
+        }
+
+        .running-total {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .sales-info {
+            text-align: right;
+            flex-shrink: 0;
+            min-width: 80px;
+        }
+
+        .sales-count {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--lego-blue);
+        }
+
+        .sales-avg {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .sales-none {
+            font-size: 0.8rem;
+            color: #bbb;
+        }
+
+        .card-checkbox {
+            padding: 8px;
+        }
+
+        .card-checkbox input {
+            width: 24px;
+            height: 24px;
+            accent-color: var(--lego-green);
+            cursor: pointer;
+        }
+
+        /* Parts Section */
+        .parts-toggle {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: none;
+            border-top: 1px solid var(--border-light);
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: background 0.2s;
+        }
+
+        .parts-toggle:hover {
+            background: var(--bg-secondary);
+        }
+
+        .parts-toggle .arrow {
+            transition: transform 0.2s;
+        }
+
+        .parts-toggle.expanded .arrow {
+            transform: rotate(180deg);
+        }
+
+        .parts-list {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-top: none;
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            padding: 0 16px 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 20;
+        }
+
+        .parts-list.show {
+            display: block;
+        }
+
+        .part-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+            gap: 12px;
+        }
+
+        .part-item:last-child {
+            border-bottom: none;
+        }
+
+        .part-qty {
+            background: var(--lego-yellow);
+            color: #333;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .part-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .part-number {
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--lego-blue);
+            margin-bottom: 2px;
+        }
+
+        .part-desc {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .part-meta {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .part-color {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .part-bin {
+            background: var(--bg-secondary);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .no-results h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Progress Summary */
+        .progress-summary {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 8px;
+            background: var(--border-light);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--lego-green) 0%, #2e9d54 100%);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .progress-text strong {
+            color: var(--lego-green);
+        }
+
+        /* Export Button */
+        .export-btn {
+            padding: 10px 20px;
+            background: var(--lego-red);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .export-btn:hover {
+            background: #a51507;
+        }
+
+        .export-btn:active {
+            transform: scale(0.97);
+        }
+
+        .export-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .export-feedback {
+            font-size: 0.85rem;
+            color: var(--lego-green);
+            font-weight: 600;
+            display: none;
+            white-space: nowrap;
+        }
+
+        .export-feedback.show {
+            display: inline;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stats-bar {
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-value {
+                font-size: 1.4rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .controls, .progress-summary {
+                display: none;
+            }
+
+            .minifig-card {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .parts-list {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Minifigure Build Order</h1>
+        <p class="header-subtitle">
+            Generated {{ generated_at }} &mdash;
+            Parts allocated by value priority. Build in order from #1 onwards.
+            {% if skipped_count > 0 %}
+            <strong>{{ skipped_count }}</strong> minifigures were skipped (parts used by higher-value builds).
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-label">Buildable</div>
+            <div class="stat-value">{{ minifig_count }}</div>
+        </div>
+        <div class="stat-card highlight">
+            <div class="stat-label">Total Value</div>
+            <div class="stat-value">${{ "%.2f"|format(total_value) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Avg Value</div>
+            <div class="stat-value">${{ "%.2f"|format(total_value / minifig_count if minifig_count > 0 else 0) }}</div>
+        </div>
+    </div>
+
+    <div class="progress-summary" id="progressSummary">
+        <div class="progress-text"><strong id="builtCount">0</strong> of {{ minifig_count }} built</div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-text">$<strong id="builtValue">0.00</strong> completed</div>
+        <button class="export-btn" id="exportBtn" disabled onclick="exportBuiltParts()">Export Built Parts</button>
+        <span class="export-feedback" id="exportFeedback">Exported!</span>
+    </div>
+
+    <div class="controls">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by ID, part number, or description...">
+        </div>
+        <div class="filter-group">
+            <label for="sortBy">Sort:</label>
+            <select id="sortBy">
+                <option value="price-desc">Price (High-Low)</option>
+                <option value="price-asc">Price (Low-High)</option>
+                <option value="sold-desc">Most Sold</option>
+                <option value="sold-asc">Least Sold</option>
+                <option value="build-asc">Build Order</option>
+                <option value="id-asc">ID (A-Z)</option>
+                <option value="parts-asc">Fewest Parts</option>
+                <option value="parts-desc">Most Parts</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="priceFilter">Price:</label>
+            <select id="priceFilter">
+                <option value="all">All</option>
+                <option value="10+">$10+</option>
+                <option value="5-10">$5 - $10</option>
+                <option value="2-5">$2 - $5</option>
+                <option value="<2">Under $2</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="statusFilter">Status:</label>
+            <select id="statusFilter">
+                <option value="all">All</option>
+                <option value="pending">Not Built</option>
+                <option value="built">Built</option>
+            </select>
+        </div>
+        <label class="progress-toggle">
+            <input type="checkbox" id="hideBuilt">
+            Hide completed
+        </label>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid">
+        {% for item in build_order %}
+        {% set m_img = "https://img.bricklink.com/ItemImage/MN/0/" ~ item.minifig_id ~ ".png" %}
+        <div class="minifig-card"
+             data-id="{{ item.minifig_id }}"
+             data-price="{{ item.price }}"
+             data-build="{{ item.build_number }}"
+             data-parts="{{ item.parts.keys()|list|join(',') }}"
+             data-times-sold="{{ item.times_sold }}"
+             data-parts-count="{{ item.parts|length }}">
+            <div class="card-header">
+                <div class="build-badge">#{{ item.build_number }}</div>
+                <img src="{{ m_img }}" alt="{{ item.minifig_id }}" class="minifig-image" loading="lazy">
+                <div class="minifig-info">
+                    <div class="minifig-id">
+                        <a href="https://www.bricklink.com/v2/catalog/catalogitem.page?M={{ item.minifig_id }}" target="_blank">{{ item.minifig_id }}</a>
+                    </div>
+                    <div class="minifig-price">${{ "%.2f"|format(item.price) }}</div>
+                    <div class="running-total">Running: ${{ "%.2f"|format(item.running_total) }}</div>
+                </div>
+                <div class="sales-info">
+                    {% if item.times_sold > 0 %}
+                    <div class="sales-count">{{ item.times_sold }} sold</div>
+                    <div class="sales-avg">avg ${{ "%.2f"|format(item.avg_sold_price) }}</div>
+                    {% else %}
+                    <div class="sales-none">No sales</div>
+                    {% endif %}
+                </div>
+                <div class="card-checkbox">
+                    <input type="checkbox" class="built-checkbox" data-id="{{ item.minifig_id }}" data-price="{{ item.price }}" title="Mark as built">
+                </div>
+            </div>
+            <button class="parts-toggle" onclick="toggleParts(this)">
+                <span>{{ item.parts|length }} parts needed</span>
+                <span class="arrow">&#9660;</span>
+            </button>
+            <div class="parts-list">
+                {% for pno, p in item.parts.items() %}
+                <div class="part-item">
+                    <span class="part-qty">x{{ p.quantity }}</span>
+                    <div class="part-details">
+                        <div class="part-number">{{ pno }}</div>
+                        <div class="part-desc">{{ p.description }}</div>
+                        <div class="part-meta">
+                            <span class="part-color">{{ p.color_name }}</span>
+                            {% if p.remarks and p.remarks != 'N/A' %}
+                            <span class="part-bin">Bin: {{ p.remarks }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="no-results hidden" id="noResults">
+        <h3>No minifigures match your search</h3>
+        <p>Try adjusting your filters or search term</p>
+    </div>
+
+    <div class="footer">
+        Generated by Fig Finder v2.0 &mdash; Build order optimized for maximum value
+    </div>
+
+    <script>
+        // Embedded parts data for export
+        const MINIFIG_PARTS = {
+            {% for item in build_order %}
+            "{{ item.minifig_id }}": [
+                {% for pno, p in item.parts.items() %}
+                {"part_no": "{{ pno }}", "color_id": {{ p.color_id if p.color_id is not none else 'null' }}, "quantity": {{ p.quantity }}}{{ "," if not loop.last }}
+                {% endfor %}
+            ]{{ "," if not loop.last }}
+            {% endfor %}
+        };
+
+        // Storage key for this report
+        const STORAGE_KEY = 'figfinder_built_{{ minifig_count }}_{{ "%.0f"|format(total_value) }}';
+        const TOTAL_COUNT = {{ minifig_count }};
+        const TOTAL_VALUE = {{ total_value }};
+
+        // State
+        let builtMinifigs = new Set();
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBuiltState();
+            setupEventListeners();
+            updateProgress();
+            applyFilters();
+        });
+
+        // Load built state from localStorage
+        function loadBuiltState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    builtMinifigs = new Set(JSON.parse(saved));
+                    // Apply saved state to checkboxes
+                    document.querySelectorAll('.built-checkbox').forEach(cb => {
+                        if (builtMinifigs.has(cb.dataset.id)) {
+                            cb.checked = true;
+                            cb.closest('.minifig-card').classList.add('built');
+                        }
+                    });
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+        }
+
+        // Save built state to localStorage
+        function saveBuiltState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...builtMinifigs]));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Checkboxes
+            document.querySelectorAll('.built-checkbox').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const id = this.dataset.id;
+                    const card = this.closest('.minifig-card');
+
+                    if (this.checked) {
+                        builtMinifigs.add(id);
+                        card.classList.add('built');
+                    } else {
+                        builtMinifigs.delete(id);
+                        card.classList.remove('built');
+                    }
+
+                    saveBuiltState();
+                    updateProgress();
+                    applyFilters();
+                });
+            });
+
+            // Search
+            document.getElementById('searchInput').addEventListener('input', debounce(applyFilters, 200));
+
+            // Sort
+            document.getElementById('sortBy').addEventListener('change', function() {
+                sortCards();
+                applyFilters();
+            });
+
+            // Filters
+            document.getElementById('priceFilter').addEventListener('change', applyFilters);
+            document.getElementById('statusFilter').addEventListener('change', applyFilters);
+            document.getElementById('hideBuilt').addEventListener('change', applyFilters);
+        }
+
+        // Sort cards in the grid
+        function sortCards() {
+            const grid = document.getElementById('cardsGrid');
+            const cards = Array.from(grid.querySelectorAll('.minifig-card'));
+            const sortValue = document.getElementById('sortBy').value;
+            const [field, direction] = sortValue.split('-');
+            const asc = direction === 'asc';
+
+            cards.sort((a, b) => {
+                let valA, valB;
+
+                switch (field) {
+                    case 'price':
+                        valA = parseFloat(a.dataset.price) || 0;
+                        valB = parseFloat(b.dataset.price) || 0;
+                        break;
+                    case 'sold':
+                        valA = parseInt(a.dataset.timesSold) || 0;
+                        valB = parseInt(b.dataset.timesSold) || 0;
+                        break;
+                    case 'build':
+                        valA = parseInt(a.dataset.build) || 0;
+                        valB = parseInt(b.dataset.build) || 0;
+                        break;
+                    case 'id':
+                        valA = a.dataset.id.toLowerCase();
+                        valB = b.dataset.id.toLowerCase();
+                        return asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                    case 'parts':
+                        valA = parseInt(a.dataset.partsCount) || 0;
+                        valB = parseInt(b.dataset.partsCount) || 0;
+                        break;
+                    default:
+                        return 0;
+                }
+
+                return asc ? valA - valB : valB - valA;
+            });
+
+            cards.forEach(card => grid.appendChild(card));
+        }
+
+        // Update progress bar and counts
+        function updateProgress() {
+            const builtCount = builtMinifigs.size;
+            let builtValue = 0;
+
+            document.querySelectorAll('.built-checkbox:checked').forEach(cb => {
+                builtValue += parseFloat(cb.dataset.price) || 0;
+            });
+
+            document.getElementById('builtCount').textContent = builtCount;
+            document.getElementById('builtValue').textContent = builtValue.toFixed(2);
+
+            const percentage = TOTAL_COUNT > 0 ? (builtCount / TOTAL_COUNT) * 100 : 0;
+            document.getElementById('progressBar').style.width = percentage + '%';
+
+            // Enable/disable export button
+            const btn = document.getElementById('exportBtn');
+            btn.disabled = builtCount === 0;
+            btn.textContent = builtCount > 0
+                ? `Export Parts (${builtCount} built)`
+                : 'Export Built Parts';
+            document.getElementById('exportFeedback').classList.remove('show');
+        }
+
+        // Toggle parts visibility
+        function toggleParts(button) {
+            const partsList = button.nextElementSibling;
+            const card = button.closest('.minifig-card');
+            const isOpening = !partsList.classList.contains('show');
+
+            // Close all other open panels first
+            document.querySelectorAll('.parts-list.show').forEach(pl => {
+                if (pl !== partsList) {
+                    pl.classList.remove('show');
+                    pl.previousElementSibling.classList.remove('expanded');
+                    pl.closest('.minifig-card').classList.remove('parts-open');
+                }
+            });
+
+            // Toggle this panel
+            button.classList.toggle('expanded');
+            partsList.classList.toggle('show');
+            card.classList.toggle('parts-open', isOpening);
+        }
+
+        // Close parts panel when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.minifig-card')) {
+                document.querySelectorAll('.parts-list.show').forEach(pl => {
+                    pl.classList.remove('show');
+                    pl.previousElementSibling.classList.remove('expanded');
+                    pl.closest('.minifig-card').classList.remove('parts-open');
+                });
+            }
+        });
+
+        // Apply all filters
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const priceFilter = document.getElementById('priceFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const hideBuilt = document.getElementById('hideBuilt').checked;
+
+            const cards = document.querySelectorAll('.minifig-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const id = card.dataset.id.toLowerCase();
+                const price = parseFloat(card.dataset.price);
+                const parts = card.dataset.parts.toLowerCase();
+                const isBuilt = card.classList.contains('built');
+
+                // Get description text from parts
+                const descText = card.textContent.toLowerCase();
+
+                // Search filter
+                const matchesSearch = !searchTerm ||
+                    id.includes(searchTerm) ||
+                    parts.includes(searchTerm) ||
+                    descText.includes(searchTerm);
+
+                // Price filter
+                let matchesPrice = true;
+                switch (priceFilter) {
+                    case '10+': matchesPrice = price >= 10; break;
+                    case '5-10': matchesPrice = price >= 5 && price < 10; break;
+                    case '2-5': matchesPrice = price >= 2 && price < 5; break;
+                    case '<2': matchesPrice = price < 2; break;
+                }
+
+                // Status filter
+                let matchesStatus = true;
+                if (statusFilter === 'pending') matchesStatus = !isBuilt;
+                if (statusFilter === 'built') matchesStatus = isBuilt;
+
+                // Hide built toggle
+                const showCard = matchesSearch && matchesPrice && matchesStatus && !(hideBuilt && isBuilt);
+
+                card.classList.toggle('hidden', !showCard);
+                if (showCard) visibleCount++;
+            });
+
+            // Show/hide no results message
+            document.getElementById('noResults').classList.toggle('hidden', visibleCount > 0);
+        }
+
+        // Export built minifig parts as JSON for inventory removal
+        function exportBuiltParts() {
+            if (builtMinifigs.size === 0) return;
+
+            // Aggregate parts across all built minifigs
+            const partsMap = {};
+            const minifigsList = [];
+
+            builtMinifigs.forEach(mid => {
+                const parts = MINIFIG_PARTS[mid];
+                if (!parts) return;
+
+                minifigsList.push(mid);
+
+                parts.forEach(p => {
+                    const key = p.part_no + '|' + (p.color_id !== null ? p.color_id : 'none');
+                    if (partsMap[key]) {
+                        partsMap[key].quantity += p.quantity;
+                    } else {
+                        partsMap[key] = {
+                            part_no: p.part_no,
+                            color_id: p.color_id,
+                            quantity: p.quantity
+                        };
+                    }
+                });
+            });
+
+            const exportData = {
+                exported_at: new Date().toISOString(),
+                minifigs_built: minifigsList.sort(),
+                minifig_count: minifigsList.length,
+                parts_to_remove: Object.values(partsMap).sort((a, b) => a.part_no.localeCompare(b.part_no))
+            };
+
+            // Trigger download
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const date = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `built_parts_${date}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Feedback
+            document.getElementById('exportFeedback').classList.add('show');
+        }
+
+        // Debounce helper
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+    </script>
+</body>
+</html>

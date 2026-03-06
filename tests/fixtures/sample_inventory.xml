@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<INVENTORY>
+    <ITEM>
+        <ITEMID>973c27</ITEMID>
+        <COLOR>11</COLOR>
+        <MINQTY>5</MINQTY>
+        <REMARKS>Bin A1</REMARKS>
+    </ITEM>
+    <ITEM>
+        <ITEMID>3626cpb1234</ITEMID>
+        <COLOR>90</COLOR>
+        <MINQTY>2</MINQTY>
+        <REMARKS>Bin B2</REMARKS>
+    </ITEM>
+    <ITEM>
+        <ITEMID>3001</ITEMID>
+        <MINQTY>10</MINQTY>
+    </ITEM>
+    <ITEM>
+        <ITEMID>3002</ITEMID>
+        <COLOR>5</COLOR>
+        <MINQTY>3</MINQTY>
+    </ITEM>
+</INVENTORY>

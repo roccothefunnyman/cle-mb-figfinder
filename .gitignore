@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+
+# IDE
+.vscode/
+.idea/
+.claude/
+
+# Output (generated reports, but not templates)
+/*.html
+minifig_parts_list.html
